@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GraphColor AI – Intelligent Examination Timetable Scheduler</title>
+  <meta name="description" content="Discrete Mathematics Graph Coloring & AI Examination Timetable Scheduling System">
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+
+  <!-- Top Application Header -->
+  <header class="app-header">
+    <a href="#" class="brand" id="brand-home">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24">
+          <circle cx="6" cy="6" r="3"/>
+          <circle cx="18" cy="6" r="3"/>
+          <circle cx="12" cy="18" r="3"/>
+          <line x1="8.5" y1="7.5" x2="15.5" y2="7.5" stroke="currentColor" stroke-width="2"/>
+          <line x1="7.5" y1="8.5" x2="10.5" y2="15.5" stroke="currentColor" stroke-width="2"/>
+          <line x1="16.5" y1="8.5" x2="13.5" y2="15.5" stroke="currentColor" stroke-width="2"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>GraphColor AI</h1>
+        <p>Intelligent Examination Timetable Scheduler &bull; DMS Mini-Project</p>
+      </div>
+    </a>
+
+    <div class="header-actions">
+      <div class="status-indicator" id="system-status">
+        <span class="status-dot" id="status-dot"></span>
+        <span id="status-text">Backend Connected</span>
+      </div>
+
+      <button class="btn btn-secondary btn-sm" id="btn-load-sample">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        Load Academic Sample
+      </button>
+
+      <button class="btn btn-primary btn-sm" id="btn-quick-generate">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        Solve Timetable
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <div class="app-container">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <nav style="display:flex; flex-direction:column; gap:0.35rem; width:100%;">
+        <a class="nav-link active" data-view="dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          Dashboard
+        </a>
+        <a class="nav-link" data-view="subjects">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          Subjects & Conflicts
+        </a>
+        <a class="nav-link" data-view="graph">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="12" cy="18" r="3"/><line x1="8.5" y1="7.5" x2="15.5" y2="7.5"/><line x1="7.5" y1="8.5" x2="10.5" y2="15.5"/><line x1="16.5" y1="8.5" x2="13.5" y2="15.5"/></svg>
+          Graph Visualizer
+        </a>
+        <a class="nav-link" data-view="timetable">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Timetable Generator
+        </a>
+        <a class="nav-link" data-view="analytics">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          Validation & Analytics
+        </a>
+        <a class="nav-link" data-view="ai-assistant">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2 2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><rect x="4" y="8" width="16" height="12" rx="2"/><circle cx="9" cy="13" r="1.5"/><circle cx="15" cy="13" r="1.5"/><path d="M10 17h4"/></svg>
+          AI Assistant & NL
+        </a>
+        <a class="nav-link" data-view="education">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+          DMS Learning Section
+        </a>
+      </nav>
+
+      <div class="sidebar-divider"></div>
+
+      <div class="sidebar-footer">
+        <strong>Academic Project Details</strong>
+        Course: Discrete Mathematics (DMS)<br>
+        Topic: Graph Coloring & Optimization<br>
+        Submission: December 10, 2026
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+
+      <!-- ================================================================
+           SECTION 1: DASHBOARD
+           ================================================================ -->
+      <section id="view-dashboard" class="view-section active">
+        <div class="page-header">
+          <div>
+            <h2>Examination Scheduling Dashboard</h2>
+            <p>Discrete mathematical modeling of subject conflicts as an undirected graph G=(V,E).</p>
+          </div>
+          <div style="display:flex; gap:0.5rem;">
+            <button class="btn btn-secondary" id="btn-nl-modal-open">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              Natural Language Entry
+            </button>
+            <button class="btn btn-primary" onclick="window.app.switchView('timetable')">
+              Generate Timetable
+            </button>
+          </div>
+        </div>
+
+        <!-- Metric KPI Cards -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">
+              <span>Vertices |V|</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg>
+            </div>
+            <div class="stat-value" id="kpi-vertices">0</div>
+            <div class="stat-sub">Subjects registered</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-label">
+              <span>Edges |E|</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </div>
+            <div class="stat-value" id="kpi-edges">0</div>
+            <div class="stat-sub">Undirected conflict edges</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-label">
+              <span>Chromatic Slots &chi;(G)</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </div>
+            <div class="stat-value" id="kpi-chromatic">-</div>
+            <div class="stat-sub">Minimum required time slots</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-label">
+              <span>Mathematical Integrity</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            </div>
+            <div class="stat-value" id="kpi-validation">
+              <span class="badge badge-success">Verified</span>
+            </div>
+            <div class="stat-sub" id="kpi-validation-sub">&forall;(u,v)&isin;E, color(u)&ne;color(v)</div>
+          </div>
+        </div>
+
+        <!-- Quick Summary & Mini Preview Grid -->
+        <div style="display:grid; grid-template-columns: 1.2fr 1fr; gap:1.5rem; margin-bottom:1.5rem;">
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-header">
+              <div class="card-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                Graph Theory Model Summary
+              </div>
+              <span class="badge badge-info" id="dash-algorithm-badge">DSATUR Engine</span>
+            </div>
+            <p style="color:var(--text-muted); font-size:0.88rem; margin-bottom:1rem;">
+              The examination timetable problem is mapped as a vertex coloring problem on graph <strong>G = (V, E)</strong>, where vertices represent course exams and edges represent student enrolment clashes.
+            </p>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Graph Property</th>
+                    <th>Value</th>
+                    <th>Theoretical Meaning</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Maximum Degree &Delta;(G)</td>
+                    <td id="dash-max-degree" style="font-weight:700;">-</td>
+                    <td>Upper bound: &chi;(G) &le; &Delta;(G) + 1 (Brooks' Theorem)</td>
+                  </tr>
+                  <tr>
+                    <td>Graph Density</td>
+                    <td id="dash-density" style="font-weight:700;">-</td>
+                    <td>Density = 2|E| / (|V|(|V|-1))</td>
+                  </tr>
+                  <tr>
+                    <td>Clash-Free Guarantee</td>
+                    <td><span class="badge badge-success">100% Conflict-Free</span></td>
+                    <td>No two adjacent vertices share identical slot color</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-header">
+              <div class="card-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                Quick Actions
+              </div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:0.75rem;">
+              <button class="btn btn-secondary" onclick="window.app.loadAcademicSample(1)" style="justify-content:flex-start;">
+                <strong>Dataset 1:</strong> Computer Science Engineering (7 Subjects, High Conflict)
+              </button>
+              <button class="btn btn-secondary" onclick="window.app.loadAcademicSample(2)" style="justify-content:flex-start;">
+                <strong>Dataset 2:</strong> Multi-Department Semester Exams (10 Subjects, Bipartite & Triangles)
+              </button>
+              <button class="btn btn-secondary" onclick="window.app.loadAcademicSample(3)" style="justify-content:flex-start;">
+                <strong>Dataset 3:</strong> Full University Exam Block (14 Subjects, Dense Subgraphs)
+              </button>
+              <button class="btn btn-primary" onclick="window.app.switchView('graph')" style="margin-top:0.5rem;">
+                Open Interactive SVG Graph Visualizer &rarr;
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SECTION 2: SUBJECTS & CONFLICTS MANAGEMENT
+           ================================================================ -->
+      <section id="view-subjects" class="view-section">
+        <div class="page-header">
+          <div>
+            <h2>Subject & Conflict Management</h2>
+            <p>Define subjects as graph vertices (V) and student enrolment clashes as undirected edges (E).</p>
+          </div>
+          <div style="display:flex; gap:0.5rem;">
+            <button class="btn btn-secondary" id="btn-open-nl-subjects">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              Natural Language Entry
+            </button>
+            <button class="btn btn-danger btn-sm" id="btn-clear-all-data">
+              Clear All Data
+            </button>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1.5rem;">
+          <!-- Subject Form & List -->
+          <div>
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Add New Subject (Vertex)</div>
+              </div>
+              <form id="form-add-subject">
+                <div class="form-grid" style="grid-template-columns: 1fr 1.5fr;">
+                  <div class="form-group">
+                    <label class="form-label">Subject Code *</label>
+                    <input type="text" class="form-control" id="subj-code" placeholder="e.g. CS301" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Subject Name *</label>
+                    <input type="text" class="form-control" id="subj-name" placeholder="e.g. Data Structures" required>
+                  </div>
+                </div>
+                <div class="form-grid" style="grid-template-columns: 1fr 1fr; margin-top:0.75rem;">
+                  <div class="form-group">
+                    <label class="form-label">Department</label>
+                    <input type="text" class="form-control" id="subj-dept" placeholder="e.g. Computer Science" value="Computer Science">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Semester</label>
+                    <input type="number" class="form-control" id="subj-sem" placeholder="e.g. 4" value="4" min="1" max="8">
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary" style="margin-top:1rem; width:100%;">
+                  Add Subject Vertex
+                </button>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">
+                  Registered Subjects (<span id="count-subjects">0</span>)
+                </div>
+              </div>
+              <div class="table-responsive" style="max-height: 380px;">
+                <table class="data-table" id="table-subjects">
+                  <thead>
+                    <tr>
+                      <th>Code</th>
+                      <th>Name</th>
+                      <th>Degree</th>
+                      <th>Color</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbody-subjects">
+                    <!-- Populated dynamically -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Conflict Form & List -->
+          <div>
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Add Conflict (Undirected Edge)</div>
+              </div>
+              <form id="form-add-conflict">
+                <div class="form-grid" style="grid-template-columns: 1fr 1fr;">
+                  <div class="form-group">
+                    <label class="form-label">Subject 1 (u) *</label>
+                    <select class="form-control" id="conflict-subj-1" required>
+                      <option value="">-- Select Subject --</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Subject 2 (v) *</label>
+                    <select class="form-control" id="conflict-subj-2" required>
+                      <option value="">-- Select Subject --</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-group" style="margin-top:0.75rem;">
+                  <label class="form-label">Conflict Reason / Common Students</label>
+                  <input type="text" class="form-control" id="conflict-reason" placeholder="e.g. Common student batch enrollment clash">
+                </div>
+                <button type="submit" class="btn btn-primary" style="margin-top:1rem; width:100%;">
+                  Add Undirected Conflict Edge
+                </button>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">
+                  Conflict Edges (<span id="count-conflicts">0</span>)
+                </div>
+              </div>
+              <div class="table-responsive" style="max-height: 380px;">
+                <table class="data-table" id="table-conflicts">
+                  <thead>
+                    <tr>
+                      <th>Subject (u)</th>
+                      <th>Subject (v)</th>
+                      <th>Constraint</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbody-conflicts">
+                    <!-- Populated dynamically -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SECTION 3: INTERACTIVE SVG GRAPH VISUALIZATION
+           ================================================================ -->
+      <section id="view-graph" class="view-section">
+        <div class="page-header">
+          <div>
+            <h2>Interactive Graph Visualizer</h2>
+            <p>Visual representation of the conflict graph G = (V, E) with color assignment matching timetable slots.</p>
+          </div>
+          <div style="display:flex; gap:0.5rem; align-items:center;">
+            <select class="form-control" id="select-graph-layout" style="width: auto;">
+              <option value="force">Force-Directed Physics Layout</option>
+              <option value="circular">Circular DMS Layout</option>
+            </select>
+            <button class="btn btn-secondary btn-sm" id="btn-recenter-graph">
+              Center Graph
+            </button>
+          </div>
+        </div>
+
+        <div class="graph-viewport" id="graph-container">
+          <div class="graph-controls">
+            <button class="btn btn-secondary btn-icon btn-sm" id="btn-zoom-in" title="Zoom In">+</button>
+            <button class="btn btn-secondary btn-icon btn-sm" id="btn-zoom-out" title="Zoom Out">-</button>
+            <button class="btn btn-secondary btn-icon btn-sm" id="btn-zoom-reset" title="Reset Zoom">&#x21bb;</button>
+          </div>
+
+          <svg id="svg-graph" width="100%" height="100%" viewBox="0 0 1000 600" style="cursor: grab;">
+            <defs>
+              <radialGradient id="node-glow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.3"/>
+                <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+              </radialGradient>
+              <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+                <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000" flood-opacity="0.4"/>
+              </filter>
+            </defs>
+            <g id="graph-layer-edges"></g>
+            <g id="graph-layer-nodes"></g>
+          </svg>
+
+          <div class="graph-legend" id="graph-legend">
+            <div style="font-weight:700; margin-right:0.5rem; color:var(--text-muted);">Slot Legend:</div>
+            <!-- Populated dynamically based on chromatic coloring -->
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:1rem; margin-top:1rem;">
+          <div class="card" style="margin-bottom:0; padding:1rem;">
+            <div style="font-weight:600; font-size:0.85rem; margin-bottom:0.25rem;">Node Interaction</div>
+            <p style="font-size:0.78rem; color:var(--text-muted);">
+              Click & drag any vertex to inspect edge connections. Hover over a vertex to highlight all conflicting neighbors and inspect degree d(v).
+            </p>
+          </div>
+          <div class="card" style="margin-bottom:0; padding:1rem;">
+            <div style="font-weight:600; font-size:0.85rem; margin-bottom:0.25rem;">Mathematical Invariant</div>
+            <p style="font-size:0.78rem; color:var(--text-muted);">
+              Every line between two circles represents a student clash: their circular colors must be strictly different: <code>color(u) &ne; color(v)</code>.
+            </p>
+          </div>
+          <div class="card" style="margin-bottom:0; padding:1rem;">
+            <div style="font-weight:600; font-size:0.85rem; margin-bottom:0.25rem;">Animation Step-Through</div>
+            <p style="font-size:0.78rem; color:var(--text-muted);">
+              Run either Greedy or DSATUR to observe dynamic color assignment step-by-step across the vertices.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SECTION 4: TIMETABLE GENERATOR
+           ================================================================ -->
+      <section id="view-timetable" class="view-section">
+        <div class="page-header">
+          <div>
+            <h2>Timetable Generator & Optimization</h2>
+            <p>Translate the mathematical chromatic partition into practical, conflict-free examination date and session slots.</p>
+          </div>
+          <div style="display:flex; gap:0.5rem;">
+            <button class="btn btn-secondary btn-sm" id="btn-export-csv">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Export CSV
+            </button>
+            <button class="btn btn-secondary btn-sm" id="btn-print-timetable">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              Printable Report
+            </button>
+          </div>
+        </div>
+
+        <!-- Controls Card -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Scheduling Engine Parameters</div>
+          </div>
+          <div class="form-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+            <div class="form-group">
+              <label class="form-label">Coloring Algorithm *</label>
+              <select class="form-control" id="sched-algorithm">
+                <option value="dsatur">DSATUR (Degree of Saturation - Recommended)</option>
+                <option value="greedy">Greedy Graph Coloring (First-Fit / Welsh-Powell)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Slots Per Day</label>
+              <select class="form-control" id="sched-slots-per-day">
+                <option value="2">2 Sessions (Morning 09:30 & Afternoon 14:00)</option>
+                <option value="1">1 Session per day (Single slot)</option>
+                <option value="3">3 Sessions per day</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Start Examination Date</label>
+              <input type="date" class="form-control" id="sched-start-date" value="2026-12-01">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Optimization Preference</label>
+              <select class="form-control" id="sched-preference">
+                <option value="balance">Balance Morning / Afternoon Load</option>
+                <option value="compact">Minimize Total Examination Days</option>
+                <option value="spread">Maximize Gap Between Exams</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="margin-top:1.25rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+            <div style="font-size:0.8rem; color:var(--text-muted);" id="sched-status-summary">
+              Ready to generate timetable using deterministic graph theory algorithms.
+            </div>
+            <button class="btn btn-primary" id="btn-execute-schedule">
+              Run Coloring & Build Schedule
+            </button>
+          </div>
+        </div>
+
+        <!-- Generated Timetable View -->
+        <div class="card" id="printable-timetable-area">
+          <div class="card-header">
+            <div>
+              <div class="card-title" id="timetable-title">Official Examination Schedule</div>
+              <div class="card-subtitle" id="timetable-meta">Autonomous Academic Examination Cell &bull; Conflict-Free Verified</div>
+            </div>
+            <div id="timetable-validation-badge">
+              <span class="badge badge-success">&checkmark; Independent Edge Check Passed</span>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table" id="table-schedule-grid">
+              <thead>
+                <tr>
+                  <th>Slot ID</th>
+                  <th>Date</th>
+                  <th>Session & Time</th>
+                  <th>Color Key</th>
+                  <th>Parallel Non-Conflicting Exams</th>
+                  <th>Student Cohorts</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-schedule-grid">
+                <tr>
+                  <td colspan="6" style="text-align:center; color:var(--text-dim); padding:2rem;">
+                    No timetable generated yet. Click <strong>"Run Coloring & Build Schedule"</strong> above.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SECTION 5: VALIDATION & SCHEDULE ANALYTICS
+           ================================================================ -->
+      <section id="view-analytics" class="view-section">
+        <div class="page-header">
+          <div>
+            <h2>Mathematical Validation & Analytics</h2>
+            <p>Independent edge-by-edge clash verification and schedule quality metrics.</p>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="btn-revalidate-edges">
+            Run Independent Edge Check
+          </button>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1.5rem; margin-bottom:1.5rem;">
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-header">
+              <div class="card-title">Edge Verification Invariant Check</div>
+            </div>
+            <div class="formula-box">
+              &forall; (u, v) &isin; E &rArr; color(u) &ne; color(v)
+            </div>
+            <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1rem;">
+              Every undirected conflict edge is evaluated independently by an isolated mathematical validator. If any two connected vertices share a time slot, the schedule is marked invalid.
+            </p>
+            <div id="validation-report-box" style="padding:1rem; border-radius:var(--radius-md); background:rgba(16, 185, 129, 0.1); border:1px solid rgba(16, 185, 129, 0.3);">
+              <div style="font-weight:700; color:var(--success); margin-bottom:0.25rem;">
+                &checkmark; Zero Conflicts Detected
+              </div>
+              <div style="font-size:0.8rem; color:var(--text-main);" id="validation-report-details">
+                All edges adhere strictly to proper vertex coloring.
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-header">
+              <div class="card-title">Schedule Efficiency Metrics</div>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <tbody>
+                  <tr>
+                    <td>Total Registered Subjects</td>
+                    <td id="analytics-total-subjects" style="font-weight:700;">0</td>
+                  </tr>
+                  <tr>
+                    <td>Total Conflict Clashes Resolved</td>
+                    <td id="analytics-total-conflicts" style="font-weight:700;">0</td>
+                  </tr>
+                  <tr>
+                    <td>Number of Color Classes (Time Slots)</td>
+                    <td id="analytics-total-slots" style="font-weight:700;">0</td>
+                  </tr>
+                  <tr>
+                    <td>Slot Utilization Efficiency</td>
+                    <td id="analytics-slot-efficiency" style="font-weight:700;">-</td>
+                  </tr>
+                  <tr>
+                    <td>Average Exams per Active Slot</td>
+                    <td id="analytics-avg-per-slot" style="font-weight:700;">-</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Adjacency Matrix Visualizer Card -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Conflict Adjacency Matrix [A]</div>
+            <span style="font-size:0.8rem; color:var(--text-muted);">A[i,j] = 1 if (v_i, v_j) &isin; E else 0</span>
+          </div>
+          <div class="table-responsive" style="max-height: 350px;">
+            <table class="data-table" id="table-adjacency-matrix" style="text-align:center;">
+              <!-- Populated dynamically -->
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SECTION 6: AI ASSISTANT & NATURAL LANGUAGE INPUT
+           ================================================================ -->
+      <section id="view-ai-assistant" class="view-section">
+        <div class="page-header">
+          <div>
+            <h2>AI Scheduling Assistant & Natural Language Engine</h2>
+            <p>Explain conflicts, query timetable details, and convert English sentences into graph conflicts.</p>
+          </div>
+          <div class="status-indicator">
+            <span class="status-dot"></span>
+            <span id="ai-engine-status-text">Deterministic Grounded Fallback Mode Active</span>
+          </div>
+        </div>
+
+        <!-- NL Conflict Input Banner Card -->
+        <div class="card" style="border:1px solid rgba(99, 102, 241, 0.4); background:rgba(99, 102, 241, 0.05);">
+          <div class="card-header">
+            <div class="card-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              Natural Language Conflict Parser
+            </div>
+            <span class="badge badge-info">NLP Feature</span>
+          </div>
+          <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:0.75rem;">
+            Type plain English statements such as: <em>"Mathematics conflicts with Physics and Data Structures"</em> or <em>"CS101 clashes with CS102"</em>. The system parses them into graph edges and prompts for your explicit confirmation before adding.
+          </p>
+          <div style="display:flex; gap:0.75rem;">
+            <input type="text" class="form-control" id="nl-input-quick" placeholder="Type a conflict sentence here..." style="flex:1;">
+            <button class="btn btn-primary" id="btn-parse-nl-quick">
+              Interpret & Preview
+            </button>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1.2fr 1fr; gap:1.5rem;">
+          <!-- Conversational AI Assistant -->
+          <div class="chat-container">
+            <div class="chat-messages" id="chat-messages">
+              <div class="chat-bubble assistant">
+                Hello! I am your <strong>GraphColor AI Assistant</strong>. I am grounded directly in your current graph <em>G = (V,E)</em> and timetable data.
+                <br><br>
+                You can ask me:
+                <ul style="margin-left:1.25rem; margin-top:0.35rem; font-size:0.82rem;">
+                  <li><em>"Why can't CS101 and CS102 be in the same slot?"</em></li>
+                  <li><em>"What is the chromatic number of our current graph?"</em></li>
+                  <li><em>"How does the DSATUR algorithm work?"</em></li>
+                  <li><em>"Explain why Greedy coloring doesn't always find the optimal chromatic number."</em></li>
+                </ul>
+              </div>
+            </div>
+            <form class="chat-input-bar" id="chat-form">
+              <input type="text" class="form-control" id="chat-user-input" placeholder="Ask a question about the timetable, conflicts, or graph theory..." required>
+              <button type="submit" class="btn btn-primary">Send</button>
+            </form>
+          </div>
+
+          <!-- Structured AI Mathematical Explanation Engine -->
+          <div>
+            <div class="card" style="margin-bottom:1rem;">
+              <div class="card-header">
+                <div class="card-title">Mathematical Conflict Reasoner</div>
+              </div>
+              <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:0.75rem;">
+                Select any two subjects to generate an exact mathematical proof of why they can or cannot share an exam slot:
+              </p>
+              <div class="form-grid" style="grid-template-columns: 1fr 1fr;">
+                <select class="form-control" id="explain-subj-1">
+                  <option value="">Subject 1</option>
+                </select>
+                <select class="form-control" id="explain-subj-2">
+                  <option value="">Subject 2</option>
+                </select>
+              </div>
+              <button class="btn btn-secondary" id="btn-explain-conflict" style="margin-top:0.75rem; width:100%;">
+                Generate Proof & Explanation
+              </button>
+              <div id="explanation-output-box" style="margin-top:1rem; font-size:0.85rem; line-height:1.6; display:none; background:rgba(31, 41, 55, 0.4); padding:1rem; border-radius:var(--radius-md); border:1px solid var(--border-subtle);">
+                <!-- Output generated dynamically -->
+              </div>
+            </div>
+
+            <div class="card" style="margin-bottom:0;">
+              <div class="card-header">
+                <div class="card-title">Subject Color Attribution</div>
+              </div>
+              <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:0.75rem;">
+                Select a subject to trace why it received its assigned color slot:
+              </p>
+              <select class="form-control" id="explain-subj-color">
+                <option value="">Select Subject</option>
+              </select>
+              <button class="btn btn-secondary" id="btn-explain-color-assignment" style="margin-top:0.75rem; width:100%;">
+                Trace Algorithm Assignment
+              </button>
+              <div id="color-explanation-output-box" style="margin-top:1rem; font-size:0.85rem; line-height:1.6; display:none; background:rgba(31, 41, 55, 0.4); padding:1rem; border-radius:var(--radius-md); border:1px solid var(--border-subtle);">
+                <!-- Output generated dynamically -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SECTION 7: DISCRETE MATHEMATICS (DMS) EDUCATIONAL MODULE
+           ================================================================ -->
+      <section id="view-education" class="view-section">
+        <div class="page-header">
+          <div>
+            <h2>Discrete Mathematics Educational Module</h2>
+            <p>Comprehensive theory, theorems, pseudocode, and worked examples for academic viva.</p>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:1.5rem;">
+          <!-- Graph Theory Foundations -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">1. Graph Representation of the Timetable Problem</div>
+            </div>
+            <p style="color:var(--text-muted); font-size:0.9rem; line-height:1.6;">
+              Let an examination system be modeled as an undirected, simple finite graph:
+            </p>
+            <div class="formula-box">
+              G = (V, E)<br>
+              where:<br>
+              &bull; V = { v_1, v_2, ..., v_n } is the set of vertices (representing examination subjects)<br>
+              &bull; E &sube; { {u, v} | u, v &isin; V, u &ne; v } is the set of undirected edges (representing conflict clash due to shared students)
+            </div>
+            <p style="color:var(--text-muted); font-size:0.9rem; line-height:1.6;">
+              An edge <em>e = (u, v) &isin; E</em> indicates that at least one student is enrolled in both course <em>u</em> and course <em>v</em>; therefore, courses <em>u</em> and <em>v</em> cannot be administered concurrently.
+            </p>
+          </div>
+
+          <!-- Vertex Coloring & Chromatic Number -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">2. Proper Vertex Coloring & Chromatic Number &chi;(G)</div>
+            </div>
+            <p style="color:var(--text-muted); font-size:0.9rem; line-height:1.6;">
+              A <strong>proper k-coloring</strong> of graph <em>G = (V, E)</em> is a surjective assignment function:
+            </p>
+            <div class="formula-box">
+              f : V &rarr; { 1, 2, ..., k } &nbsp; such that &nbsp; &forall; (u, v) &isin; E, f(u) &ne; f(v)
+            </div>
+            <p style="color:var(--text-muted); font-size:0.9rem; line-height:1.6;">
+              The <strong>chromatic number &chi;(G)</strong> is the smallest integer <em>k</em> for which <em>G</em> admits a proper <em>k</em>-coloring. In timetable scheduling, <strong>&chi;(G)</strong> represents the absolute minimum number of discrete time slots required to conduct all examinations without any student clashes.
+            </p>
+            <div class="formula-box" style="border-left-color:var(--warning);">
+              <strong>Brooks' Theorem (1941):</strong><br>
+              For any connected undirected graph G that is neither an odd cycle (C_{2k+1}) nor a complete graph (K_n):<br>
+              &chi;(G) &le; &Delta;(G)<br>
+              where &Delta;(G) is the maximum vertex degree: &Delta;(G) = max_{v &isin; V} d(v).
+            </div>
+          </div>
+
+          <!-- Greedy Coloring vs DSATUR -->
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1.5rem;">
+            <div class="card" style="margin-bottom:0;">
+              <div class="card-header">
+                <div class="card-title">3. Greedy Graph Coloring</div>
+                <span class="badge badge-info">O(V&sup2;)</span>
+              </div>
+              <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:0.75rem;">
+                Iterates through vertices in a predefined sequence (e.g. descending order of vertex degree in Welsh-Powell) and assigns the lowest available color not used by its already-colored neighbors.
+              </p>
+              <div class="pseudocode-block">
+Algorithm GreedyColoring(G):
+  Input: Graph G = (V, E) with ordered vertices [v1, v2, ..., vn]
+  Output: Color assignment map c
+
+  1. Initialize c[v] = NULL for all v in V
+  2. For each vertex v_i in [v1, ..., vn]:
+       used_colors = { c[u] for u in Neighbors(v_i) if c[u] != NULL }
+       c[v_i] = minimum positive integer not in used_colors
+  3. Return c
+              </div>
+              <div style="margin-top:0.75rem; font-size:0.8rem; color:var(--warning);">
+                <strong>Important viva note:</strong> Greedy coloring is a heuristic. It guarantees a valid proper coloring, but does <em>not</em> guarantee the optimal chromatic number &chi;(G).
+              </div>
+            </div>
+
+            <div class="card" style="margin-bottom:0;">
+              <div class="card-header">
+                <div class="card-title">4. DSATUR Algorithm (Br&eacute;laz, 1979)</div>
+                <span class="badge badge-success">Optimal Heuristic</span>
+              </div>
+              <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:0.75rem;">
+                Selects the uncolored vertex with the maximum <strong>saturation degree</strong> &rho;(v)—the number of distinct colors assigned to its colored neighbors. Breaks ties using uncolored degree.
+              </p>
+              <div class="pseudocode-block">
+Algorithm DSATUR(G):
+  Input: Graph G = (V, E)
+  Output: Color assignment map c
+
+  1. Let rho(v) = 0 for all v in V
+  2. Pick vertex v with maximum degree d(v); c[v] = Color 1
+  3. While there exist uncolored vertices:
+       Pick uncolored u with maximum rho(u)
+       Tie-break: choose u with maximum uncolored degree
+       c[u] = lowest available color not used by Neighbors(u)
+       Update rho(w) for all uncolored w in Neighbors(u)
+  4. Return c
+              </div>
+              <div style="margin-top:0.75rem; font-size:0.8rem; color:var(--success);">
+                <strong>Academic Advantage:</strong> DSATUR computes exact chromatic numbers for bipartite graphs, cycle graphs, and wheel graphs, producing near-optimal colorings on realistic exam clash graphs.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ====================================================================
+       MODAL 1: NATURAL LANGUAGE CONFLICT CONFIRMATION MODAL
+       ==================================================================== -->
+  <div class="modal-overlay" id="modal-nl-confirmation">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="card-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          Confirm Interpreted Conflicts
+        </div>
+        <button class="btn btn-secondary btn-icon btn-sm" id="btn-close-nl-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1rem;">
+          Our natural language engine has parsed your statement. Please review the structured subjects and undirected conflict edges before saving to graph <em>G=(V,E)</em>:
+        </p>
+        <div style="background:rgba(31, 41, 55, 0.5); padding:0.75rem 1rem; border-radius:var(--radius-md); margin-bottom:1rem; font-style:italic; font-size:0.85rem; border:1px solid var(--border-subtle);" id="nl-original-sentence">
+          "Mathematics conflicts with Physics and Data Structures"
+        </div>
+
+        <div style="font-weight:600; font-size:0.85rem; margin-bottom:0.5rem;">Interpreted Conflicts to be Created:</div>
+        <div class="table-responsive" style="max-height: 200px; margin-bottom:1rem;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Subject 1 (u)</th>
+                <th>Subject 2 (v)</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="nl-preview-tbody">
+              <!-- Dynamically rendered -->
+            </tbody>
+          </table>
+        </div>
+        <div style="font-size:0.78rem; color:var(--text-dim);">
+          * Note: If any subject does not exist yet, it will be automatically registered into vertex set V.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="btn-cancel-nl">Cancel</button>
+        <button class="btn btn-primary" id="btn-confirm-nl-save">Confirm & Add to Graph</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/api.js"></script>
+  <script src="js/dms_algorithms.js"></script>
+  <script src="js/graph_engine.js"></script>
+  <script src="js/timetable.js"></script>
+  <script src="js/nl_parser.js"></script>
+  <script src="js/dms_education.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
